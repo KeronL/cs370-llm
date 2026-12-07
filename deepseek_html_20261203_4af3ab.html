@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Vista Hotel — Check-In Tracker</title>
+<style>
+  :root{
+    --bg:#f5f2ec;
+    --card:#ffffff;
+    --ink:#1b2430;
+    --muted:#6b7280;
+    --line:#e6e2da;
+    --navy:#1b2a41;
+    --gold:#c9a227;
+    --green:#137a5f;
+    --red:#b83a3a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:linear-gradient(120deg,#16233a,#213category 1f3354);
+    background:linear-gradient(120deg,#16233a,#1f3354);
+    color:#fff;padding:16px 24px;
+    display:flex;flex-wrap:wrap;gap:16px 24px;
+    align-items:center;justify-content:space-between;
+    border-bottom:3px solid var(--gold);
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.1);
+    display:grid;place-items:center;font-size:23px;
+  }
+  .topbar h1{margin:0;font-size:19px;letter-spacing:.2px}
+  .sub{margin:3px 0 0;font-size:12.5px;color:#a9b6cc}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+    border-radius:11px;padding:7px 13px;min-width:84px;
+  }
+  .stat span{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#a9b6cc}
+  .stat strong{font-size:16px;font-weight:700}
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;grid-template-columns:340px 1fr;gap:18px;
+    padding:18px 24px 70px;max-width:1400px;margin:0 auto;align-items:start;
+  }
+  @media (max-width:900px){ .layout{grid-template-columns:1fr} }
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  .panel h2{
+    margin:0 0 14px;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);
+  }
+
+  /* ---------- Forms ---------- */
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:12px}
+  input{
+    width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;font-size:14px;font-family:inherit;background:#fdfcfa;color:var(--ink);
+  }
+  input:focus{outline:2px solid rgba(201,162,39,.3);border-color:var(--gold)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .btn{
+    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:9px 14px;border-radius:10px;transition:.15s;
+  }
+  .btn:hover{background:#f7f5f0}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:hover{background:#243b5c}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--red);border-color:#e8d3d3}
+  .btn.danger:hover{background:#fdf3f3}
+  .btn.wide{width:100%;padding:11px}
+
+  .hint{margin:14px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .linkbtn{
+    background:none;border:0;padding:0;font:inherit;color:var(--green);
+    text-decoration:underline;cursor:pointer;
+  }
+
+  /* ---------- List head ---------- */
+  .listhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .listhead h2{margin:0}
+  .tabs{display:flex;gap:4px;background:#f0ece4;padding:3px;border-radius:10px}
+  .tabs button{
+    border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:600;
+    color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;
+  }
+  .tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .search{margin:0 0 14px}
+
+  /* ---------- Guest cards ---------- */
+  .guest-card{
+    border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    margin-bottom:12px;background:#fff;
+  }
+  .guest-card.in-house{border-left:4px solid var(--green)}
+  .guest-card.out{border-left:4px solid #c3bcae;background:#fcfbf8}
+  .guest-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .room-chip{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--navy);background:#eef1f6;
+    padding:3px 9px;border-radius:6px;margin-bottom:6px;
+  }
+  .guest-head h3{margin:0;font-size:16px}
+  .badge{
+    font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    padding:5px 10px;border-radius:99px;white-space:nowrap;
+  }
+  .badge-in{background:#e2f3ed;color:var(--green)}
+  .badge-out{background:#eceae4;color:#7a736a}
+  .notes{margin:8px 0 0;font-size:12.5px;color:var(--muted);font-style:italic}
+
+  .meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+    gap:12px 18px;margin:14px 0;padding:14px 0;
+    border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
+  }
+  .meta > div{display:flex;flex-direction:column;gap:2px}
+  .meta label{
+    margin:0;font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;
+  }
+  .meta span{font-size:13.5px;font-weight:600}
+  .meta em{font-style:normal;font-size:11px;color:var(--muted)}
+  .meta .total span{color:var(--green);font-size:17px}
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .actions .btn{padding:8px 13px;font-size:12.5px}
+
+  /* ---------- Room service list ---------- */
+  .rs-details{margin:0 0 12px}
+  .rs-details summary{
+    cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);
+    padding:6px 0;list-style:none;
+  }
+  .rs-details summary::-webkit-details-marker{display:none}
+  .rs-details summary::before{content:"▸ ";color:var(--muted)}
+  .rs-details[open] summary::before{content:"▾ "}
+  .rs-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rs-list li{
+    display:grid;grid-template-columns:1fr auto auto 22px;gap:10px;align-items:center;
+    background:#faf8f4;border:1px solid var(--line);border-radius:9px;
+    padding:7px 10px;font-size:12.5px;
+  }
+  .rs-name{font-weight:600}
+  .rs-time{color:var(--muted);font-size:11px}
+  .rs-price{font-weight:700;color:var(--navy)}
+  .icon-btn{
+    border:0;background:transparent;color:#b9b3a6;cursor:pointer;
+    font-size:13px;line-height:1;padding:2px;border-radius:5px;
+  }
+  .icon-btn:hover{color:var(--red);background:#f8eded}
+
+  .empty{
+    text-align:center;padding:52px 20px;color:var(--muted);
+    border:2px dashed var(--line);border-radius:12px;font-size:13.5px;line-height:1.7;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(15,23,42,.5);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;z-index:50;backdrop-filter:blur(2px);
+  }
+  .modal{
+    background:#fff;border-radius:16px;padding:22px;width:100%;max-width:440px;
+    max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25);
+    animation:pop .16s ease-out;
+  }
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h3{margin:0 0 4px;font-size:17px}
+  .modal-sub{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+  table.bill{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.bill td{padding:9px 0;border-bottom:1px solid var(--line)}
+  table.bill td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+  table.bill tr.bill-total td{
+    border-bottom:0;border-top:2px solid var(--navy);
+    font-size:16px;font-weight:700;color:var(--green);padding-top:12px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🏨</div>
+    <div>
+      <h1>Grand Vista Hotel</h1>
+      <p class="sub">Front desk · check-in &amp; check-out log</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main class="layout">
+  <!-- Check-in form -->
+  <aside class="panel">
+    <h2>New check-in</h2>
+    <form id="checkin-form" autocomplete="off">
+      <label>Guest name
+        <input id="f-name" required placeholder="Jane Doe">
+      </label>
+      <div class="row">
+        <label>Room
+          <input id="f-room" required placeholder="204">
+        </label>
+        <label>Rate / night
+          <input id="f-rate" type="number" min="0" step="1" value="150" required>
+        </label>
+      </div>
+      <label>Notes
+        <input id="f-notes" placeholder="Late arrival, extra pillows…">
+      </label>
+      <button class="btn primary wide" type="submit">Check in guest</button>
+    </form>
+    <p class="hint">
+      Check-in time is stamped automatically.<br>
+      <button type="button" id="demo-btn" class="linkbtn">Load demo data</button>
+      &nbsp;·&nbsp;
+      <button type="button" id="clear-btn" class="linkbtn">Clear all</button>
+    </p>
+  </aside>
+
+  <!-- Guest list -->
+  <section class="panel">
+    <div class="listhead">
+      <h2>Guests</h2>
+      <div class="tabs" id="tabs">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="in">In-house</button>
+        <button data-filter="out">Checked out</button>
+      </div>
+    </div>
+    <input id="search" class="search" placeholder="Search by name or room…">
+    <div id="guest-list" class="guest-list"></div>
+  </section>
+</main>
+
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   State & persistence
+   ========================================================= */
+const KEY = 'grandvista.guests.v1';
+let guests = load();
+let filter = 'all';
+let search = '';
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ return []; }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(guests)); } catch(e){}
+}
+
+const $  = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+function money(n){
+  return '$' + (Number(n)||0).toLocaleString(undefined,{
+    minimumFractionDigits:2, maximumFractionDigits:2
+  });
+}
+
+function fmtDateTime(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
+    + ' · ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+}
+
+function dayPart(iso){
+  const h = new Date(iso).getHours();
+  if (h < 6)  return 'Night';
+  if (h < 12) return 'Morning';
+  if (h < 17) return 'Afternoon';
+  if (h < 21) return 'Evening';
+  return 'Night';
+}
+
+function fmtDuration(ms){
+  if (ms < 0) ms = 0;
+  const totalMin = Math.floor(ms / 60000);
+  const d = Math.floor(totalMin / 1440);
+  const h = Math.floor((totalMin % 1440) / 60);
+  const m = totalMin % 60;
+  return `${d}d ${h}h ${m}m`;
+}
+
+function nightsFor(g, endMs){
+  const start = new Date(g.checkIn).getTime();
+  const end = endMs ?? Date.now();
+  return Math.max(1, Math.ceil(Math.max(0, end - start) / 86400000));
+}
+
+function rsTotalFor(g){
+  return (g.roomService || []).reduce((s,it) => s + (Number(it.price)||0) * (Number(it.qty)||1), 0);
+}
+
+function isToday(iso){
+  if (!iso) return false;
+  return new Date(iso).toDateString() === new Date().toDateString();
+}
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function render(){
+  renderStats();
+  renderList();
+  tick();
+}
+
+function renderStats(){
+  const inHouse    = guests.filter(g => !g.checkOut).length;
+  const arrivals   = guests.filter(g => isToday(g.checkIn)).length;
+  const departures = guests.filter(g => g.checkOut && isToday(g.checkOut)).length;
+  const billed = guests.filter(g => g.checkOut).reduce((sum,g) => {
+    const end = new Date(g.checkOut).getTime();
+    return sum + nightsFor(g,end) * g.rate + rsTotalFor(g);
+  }, 0);
+
+  $('#stats').innerHTML = `
+    <div class="stat"><span>In-house</span><strong>${inHouse}</strong></div>
+    <div class="stat"><span>Arrivals today</span><strong>${arrivals}</strong></div>
+    <div class="stat"><span>Departures today</span><strong>${departures}</strong></div>
+    <div class="stat"><span>Billed</span><strong>${money(billed)}</strong></div>`;
+}
+
+function renderList(){
+  const listEl = $('#guest-list');
+  let items = guests.slice();
+
+  if (filter === 'in')  items = items.filter(g => !g.checkOut);
+  if (filter === 'out') items = items.filter(g =>  g.checkOut);
+
+  if (search){
+    const q = search.toLowerCase();
+    items = items.filter(g =>
+      g.name.toLowerCase().includes(q) ||
+      String(g.room).toLowerCase().includes(q));
+  }
+
+  items.sort((a,b) => {
+    const ai = a.checkOut ? 1 : 0, bi = b.checkOut ? 1 : 0;
+    if (ai !== bi) return ai - bi;                       // in-house first
+    return new Date(b.checkIn) - new Date(a.checkIn);    // newest first
+  });
+
+  if (!items.length){
+    listEl.innerHTML = `<div class="empty">
+      ${guests.length ? 'No guests match this view.' :
+        'No guests yet.<br>Check someone in using the form, or <button class="linkbtn" id="empty-demo">load demo data</button>.'}
+    </div>`;
+    const ed = $('#empty-demo');
+    if (ed) ed.addEventListener('click', loadDemo);
+    return;
+  }
+
+  listEl.innerHTML = items.map(cardHTML).join('');
+}
+
+function cardHTML(g){
+  const live    = !g.checkOut;
+  const endMs   = live ? Date.now() : new Date(g.checkOut).getTime();
+  const nights  = nightsFor(g, endMs);
+  const rsTotal = rsTotalFor(g);
+  const roomCharge = nights * g.rate;
+  const total   = roomCharge + rsTotal;
+  const durMs   = Math.max(0, endMs - new Date(g.checkIn).getTime());
+
+  const rsRows = (g.roomService || []).map(it => `
+    <li>
+      <span class="rs-name">${esc(it.item)}${it.qty > 1 ? ` ×${it.qty}` : ''}</span>
+      <span class="rs-time">${fmtDateTime(it.time)} · ${dayPart(it.time)}</span>
+      <span class="rs-price">${money(it.price * (it.qty||1))}</span>
+      ${live ? `<button class="icon-btn" title="Remove order"
+                 data-del-rs="${it.id}" data-guest="${g.id}">✕</button>` : '<span></span>'}
+    </li>`).join('');
+
+  return `
+  <article class="guest-card ${live ? 'in-house' : 'out'}">
+    <div class="guest-head">
+      <div>
+        <div class="room-chip">Room ${esc(g.room)}</div>
+        <h3>${esc(g.name)}</h3>
+      </div>
+      <span class="badge ${live ? 'badge-in' : 'badge-out'}">
+        ${live ? 'In-house' : 'Checked out'}
+      </span>
+    </div>
+
+    ${g.notes ? `<p class="notes">${esc(g.notes)}</p>` : ''}
+
+    <div class="meta">
+      <div>
+        <label>Checked in</label>
+        <span>${fmtDateTime(g.checkIn)}</span>
+        <em>${dayPart(g.checkIn)}</em>
+      </div>
+      <div>
+        <label>Checked out</label>
+        <span>${g.checkOut ? fmtDateTime(g.checkOut) : '—'}</span>
+        <em>${g.checkOut ? dayPart(g.checkOut) : ''}</em>
+      </div>
+      <div>
+        <label>Duration</label>
+        <span ${live ? `data-dur-for="${g.id}"` : ''}>${fmtDuration(durMs)}</span>
+      </div>
+      <div>
+        <label>Room charge</label>
+        <span data-rc-for="${g.id}">${money(roomCharge)}</span>
+        <em data-nl-for="${g.id}">${nights} night${nights>1?'s':''} × ${money(g.rate)}</em>
+      </div>
+      <div>
+        <label>Room service</label>
+        <span>${money(rsTotal)}</span>
+        <em>${(g.roomService||[]).length} order${(g.roomService||[]).length === 1 ? '' : 's'}</em>
+      </div>
+      <div class="total">
+        <label>Total${live ? ' (running)' : ''}</label>
+        <span data-total-for="${g.id}">${money(total)}</span>
+      </div>
+    </div>
+
+    ${(g.roomService||[]).length ? `
+      <details class="rs-details">
+        <summary>Room service orders (${g.roomService.length})</summary>
+        <ul class="rs-list">${rsRows}</ul>
+      </details>` : ''}
+
+    <div class="actions">
+      ${live ? `
+        <button class="btn" data-add-rs="${g.id}">+ Room service</button>
+        <button class="btn primary" data-checkout="${g.id}">Check out</button>` : ''}
+      <button class="btn ghost danger" data-del-guest="${g.id}">Delete</button>
+    </div>
+  </article>`;
+}
+
+/* Live-update timers / running totals for in-house guests */
+function tick(){
+  const now = Date.now();
+  guests.forEach(g => {
+    if (g.checkOut) return;
+    const start  = new Date(g.checkIn).getTime();
+    const nights = nightsFor(g, now);
+
+    const dur = document.querySelector(`[data-dur-for="${g.id}"]`);
+    if (dur) dur.textContent = fmtDuration(now - start);
+
+    const rc = document.querySelector(`[data-rc-for="${g.id}"]`);
+    if (rc) rc.textContent = money(nights * g.rate);
+
+    const nl = document.querySelector(`[data-nl-for="${g.id}"]`);
+    if (nl) nl.textContent = `${nights} night${nights>1?'s':''} × ${money(g.rate)}`;
+
+    const tot = document.querySelector(`[data-total-for="${g.id}"]`);
+    if (tot) tot.textContent = money(nights * g.rate + rsTotalFor(g));
+  });
+}
+setInterval(tick, 1000);
+
+/* =========================================================
+   Modals
+   ========================================================= */
+function openModal(html){
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal-backdrop" data-backdrop><div class="modal">${html}</div></div>`;
+  root.querySelector('[data-backdrop]').addEventListener('click', e => {
+    if (e.target.dataset.backdrop !== undefined) closeModal();
+  });
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  const first = root.querySelector('input');
+  if (first) setTimeout(() => first.focus(), 40);
+}
+function closeModal(){ $('#modal-root').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---- Room service modal ---- */
+function openRoomServiceModal(id){
+  const g = guests.find(x => x.id === id);
+  if (!g || g.checkOut) return;
+
+  openModal(`
+    <h3>Room service</h3>
+    <p class="modal-sub">${esc(g.name)} · Room ${esc(g.room)}</p>
+    <form id="rs-form" autocomplete="off">
+      <label>Item
+        <input id="rs-item" required placeholder="Club sandwich">
+      </label>
+      <div class="row">
+        <label>Price
+          <input id="rs-price" type="number" min="0" step="0.01" required placeholder="18.50">
+        </label>
+        <label>Quantity
+          <input id="rs-qty" type="number" min="1" step="1" value="1">
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Add order</button>
+      </div>
+    </form>`);
+
+  $('#rs-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const item  = $('#rs-item').value.trim();
+    const price = parseFloat($('#rs-price').value) || 0;
+    const qty   = Math.max(1, parseInt($('#rs-qty').value, 10) || 1);
+    if (!item) return;
+
+    g.roomService = g.roomService || [];
+    g.roomService.push({ id: uid(), item, price, qty, time: new Date().toISOString() });
+    save(); closeModal(); render();
+  });
+}
+
+/* ---- Check-out modal ---- */
+function openCheckoutModal(id){
+  const g = guests.find(x => x.id === id);
+  if (!g || g.checkOut) return;
+
+  const now    = Date.now();
+  const nights = nightsFor(g, now);
+  const rs     = rsTotalFor(g);
+  const room   = nights * g.rate;
+  const total  = room + rs;
+
+  openModal(`
+    <h3>Check out ${esc(g.name)}</h3>
+    <p class="modal-sub">
+      Room ${esc(g.room)} · stayed ${fmtDuration(now - new Date(g.checkIn).getTime())}
+    </p>
+    <table class="bill">
+      <tr>
+        <td>Room ${esc(g.room)} — ${nights} night${nights>1?'s':''} × ${money(g.rate)}</td>
+        <td>${money(room)}</td>
+      </tr>
+      <tr>
+        <td>Room service (${(g.roomService||[]).length} orders)</td>
+        <td>${money(rs)}</td>
+      </tr>
+      <tr class="bill-total">
+        <td>Total due</td>
+        <td>${money(total)}</td>
+      </tr>
+    </table>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary" id="confirm-checkout">Confirm check-out</button>
+    </div>`);
+
+  $('#confirm-checkout').addEventListener('click', () => {
+    g.checkOut = new Date().toISOString();   // stamp the real moment
+    save(); closeModal(); render();
+  });
+}
+
+/* =========================================================
+   Events
+   ========================================================= */
+$('#checkin-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name  = $('#f-name').value.trim();
+  const room  = $('#f-room').value.trim();
+  const rate  = parseFloat($('#f-rate').value) || 0;
+  const notes = $('#f-notes').value.trim();
+  if (!name || !room) return;
+
+  const occupied = guests.find(g =>
+    !g.checkOut && String(g.room).toLowerCase() === room.toLowerCase());
+  if (occupied && !confirm(`Room ${room} is already occupied by ${occupied.name}. Check in anyway?`))
+    return;
+
+  guests.push({
+    id: uid(),
+    name, room, rate, notes,
+    checkIn: new Date().toISOString(),
+    checkOut: null,
+    roomService: []
+  });
+  save();
+  e.target.reset();     // rate falls back to its default value
+  render();
+});
+
+$('#guest-list').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+
+  if (btn.dataset.addRs){
+    openRoomServiceModal(btn.dataset.addRs);
+  }
+  else if (btn.dataset.checkout){
+    openCheckoutModal(btn.dataset.checkout);
+  }
+  else if (btn.dataset.delGuest){
+    const g = guests.find(x => x.id === btn.dataset.delGuest);
+    if (g && confirm(`Delete the record for ${g.name}? This cannot be undone.`)){
+      guests = guests.filter(x => x.id !== g.id);
+      save(); render();
+    }
+  }
+  else if (btn.dataset.delRs){
+    const g = guests.find(x => x.id === btn.dataset.guest);
+    if (!g || g.checkOut) return;
+    g.roomService = g.roomService.filter(it => it.id !== btn.dataset.delRs);
+    save(); render();
+  }
+});
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-filter]');
+  if (!b) return;
+  filter = b.dataset.filter;
+  document.querySelectorAll('#tabs button')
+    .forEach(x => x.classList.toggle('active', x === b));
+  renderList();
+});
+
+$('#search').addEventListener('input', e => {
+  search = e.target.value.trim();
+  renderList();
+});
+
+$('#demo-btn').addEventListener('click', loadDemo);
+$('#clear-btn').addEventListener('click', () => {
+  if (!guests.length) return;
+  if (confirm('Delete every guest record?')){
+    guests = []; save(); render();
+  }
+});
+
+/* =========================================================
+   Demo data
+   ========================================================= */
+function loadDemo(){
+  const now = Date.now(), H = 3600000, D = 86400000;
+  guests = [
+    {
+      id: uid(), name: 'Marisol Vega', room: '204', rate: 189,
+      notes: 'Anniversary — champagne sent up',
+      checkIn: new Date(now - 2*D - 5*H).toISOString(), checkOut: null,
+      roomService: [
+        { id: uid(), item: 'Club sandwich',    price: 18.5, qty: 1, time: new Date(now - 1*D - 3*H).toISOString() },
+        { id: uid(), item: 'Bottle of Merlot', price: 42,   qty: 1, time: new Date(now - 1*D - 2*H).toISOString() }
+      ]
+    },
+    {
+      id: uid(), name: 'Devon Park', room: '118', rate: 145, notes: '',
+      checkIn: new Date(now - 6*H).toISOString(), checkOut: null,
+      roomService: [
+        { id: uid(), item: 'Breakfast in bed', price: 26, qty: 2, time: new Date(now - 2*H).toISOString() }
+      ]
+    },
+    {
+      id: uid(), name: 'Aiko Tanaka', room: '512', rate: 240, notes: '',
+      checkIn: new Date(now - 4*D).toISOString(),
+      checkOut: new Date(now - 1*D - 2*H).toISOString(),
+      roomService: [
+        { id: uid(), item: 'Sushi platter',   price: 55, qty: 1, time: new Date(now - 2*D).toISOString() },
+        { id: uid(), item: 'Late-night cocoa', price: 9, qty: 2, time: new Date(now - 1*D - 6*H).toISOString() }
+      ]
+    }
+  ];
+  save(); render();
+}
+
+/* =========================================================
+   Go
+   ========================================================= */
+render();
+</script>
+</body>
+</html>
